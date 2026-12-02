@@ -2,10 +2,11 @@ package env
 
 import (
 	"errors"
-	"strconv"
+	"fmt"
 	"github.com/joho/godotenv"
 	"log"
 	"os"
+	"strconv"
 )
 
 var (
@@ -67,5 +68,5 @@ func stringFromEnv(key string) (string, error) {
 	if value := os.Getenv(key); value != "" {
 		return value, nil
 	}
-	return "", ErrMissingValue
+	return "", fmt.Errorf("missing value for key %s", key)
 }
