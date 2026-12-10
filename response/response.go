@@ -29,3 +29,4 @@ func JSON(w http.ResponseWriter, data interface{}, statusCode int) {
 func Error(w http.ResponseWriter, err error, statusCode int) {
 	JSON(w, newResponseError(err, statusCode), statusCode)
 }
+
