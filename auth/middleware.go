@@ -2,9 +2,10 @@ package auth
 
 import (
 	"context"
-	"github.com/golang-jwt/jwt/v5"
+	"crypto/subtle"
 	"net/http"
 	"strings"
+	"github.com/golang-jwt/jwt/v5"
 )
 
 const (
@@ -45,9 +46,13 @@ func Authorize(next http.Handler, requiredRole Role) http.Handler {
 }
 
 func RequireServiceKey(key string) func(http.Handler) http.Handler {
+	if key == "" {
+		panic("service key cannot be empty")
+	}
 	return func(next http.Handler) http.Handler {
 		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-			if r.Header.Get(serviceKeyHeader) != key {
+			providedKey := r.Header.Get(serviceKeyHeader)
+			if len(providedKey) != len(key) || subtle.ConstantTimeCompare([]byte(providedKey), []byte(key)) != 1 {
 				http.Error(w, ErrInvalidServiceKey.Error(), http.StatusUnauthorized)
 				return
 			}

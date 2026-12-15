@@ -15,11 +15,9 @@ func NewResponder(logger *slog.Logger) *Responder {
 }
 
 func (r *Responder) AddError(err error, statusCode int) {
-
 }
 
-func (r *Responder)LoggedError(w http.ResponseWriter, err error, label string) {
-	statusCode := 0
+func (r *Responder)LoggedError(w http.ResponseWriter, err error, statusCode int, label string) {
 	r.logger.Error(label, "error", err)
 	JSON(w, newResponseError(err, statusCode), statusCode)
 }
