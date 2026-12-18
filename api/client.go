@@ -90,6 +90,15 @@ func Get[R any](ctx context.Context, serviceKey, url string) (R, error) {
 	return result, nil
 }
 
+// PostNoContent sends a JSON-encoded POST request to the specified URL using
+// the provided service key for authentication. It ignores the response body
+// and returns an error if the request fails or the server responds with an
+// unsuccessful HTTP status code.
+func PostNoContent[T any](ctx context.Context, serviceKey, url string, body T) error {
+	_, err := Post[T, struct{}](ctx, serviceKey, url, body)
+	return err
+}
+
 // Post sends a JSON-encoded POST request to the specified URL using the provided
 // service key for authentication. It decodes the JSON response into type R.
 //
