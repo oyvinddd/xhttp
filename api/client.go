@@ -22,7 +22,8 @@ var (
 )
 
 var (
-	uninitializedClientError = errors.New("http client not initialized")
+	missingServiceKeyError		= errors.New("missing service key")
+	uninitializedClientError 	= errors.New("http client not initialized")
 )
 
 func init() {
@@ -48,6 +49,15 @@ func SetHTTPClient(client *http.Client) {
 // HTTP status code, or the response body cannot be decoded.
 func Get[R any](ctx context.Context, serviceKey, url string) (R, error) {
 	var result R
+
+	// exit early if service key is not provided
+	if serviceKey == "" {
+		return result, missingServiceKeyError
+	}
+
+	if httpClient == nil {
+		return result, uninitializedClientError
+	}
 
 	req, err := http.NewRequestWithContext(
 		ctx,
@@ -88,6 +98,11 @@ func Get[R any](ctx context.Context, serviceKey, url string) (R, error) {
 // HTTP status code, or the response body cannot be decoded.
 func Post[T, R any](ctx context.Context, serviceKey, url string, body T) (R, error) {
 	var result R
+
+	// exit early if service key is not provided
+	if serviceKey == "" {
+		return result, missingServiceKeyError
+	}
 
 	if httpClient == nil {
 		return result, uninitializedClientError
